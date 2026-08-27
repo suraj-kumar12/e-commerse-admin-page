@@ -96,10 +96,7 @@ const AddAddress = () => {
     postData(`/api/address/add`, formFields, {
       withCredentials: true,
     }).then((res) => {
-      console.log(res);
       if (res?.error !== true) {
-        console.log(res);
-
         context?.setIsOpenFullScreenPanel({ open: false });
         context.openAlertBox("success", res?.data?.message);
 
@@ -108,8 +105,6 @@ const AddAddress = () => {
             `/api/address/get?userId=${context?.userData?._id}`
           ).then((res) => {
             context?.setAddress(res.address);
-
-            console.log(res);
           });
         }
       } else {

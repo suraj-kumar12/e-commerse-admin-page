@@ -1,5 +1,5 @@
-import React, { useContext } from "react";
-import { Button } from "@mui/material";
+import React, { useContext, useEffect, useState } from "react";
+import { Badge, Button } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
 import { Link } from "react-router-dom";
 import Progress from "../../Component/ProgressBar";
@@ -22,6 +22,7 @@ import SearchBox from "../../Component/SearchBox";
 import { MyContext } from "../../App";
 import { BiLogoGmail } from "react-icons/bi";
 import { FaPhoneAlt, FaRegCalendarAlt } from "react-icons/fa";
+import { deleteMultipleData, fetchDataFromApi } from "../../utils/api";
 
 const label = { inputProps: { "aria-label": "Checkbox demo" } };
 
@@ -38,6 +39,12 @@ const columns = [
     label: "USER PHONE NO",
     minWidth: 130,
   },
+
+  {
+    id: "verifyemail",
+    label: "Email Verify",
+    minWidth: 130,
+  },
   {
     id: "createdDate",
     label: "CREATED",
@@ -48,6 +55,11 @@ const columns = [
 const Users = () => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [userData, setUserData] = useState([])
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("")
+  const [userTotalData, setUserTotalData] = useState([])
+  const [sortedIds, setSortedIds] = useState([])
 
   const context = useContext(MyContext);
 
@@ -59,17 +71,110 @@ const Users = () => {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+
+  useEffect(() => {
+    getUsers();
+
+  }, [])
+
+  const getUsers = () => {
+    setIsLoading(true)
+    fetchDataFromApi(`/api/user/getAllUsers`).then((res) => {
+      setUserData(res?.users)
+      setUserTotalData(res?.users)
+      setIsLoading(false)
+    })
+  }
+
+  useEffect(() => {
+    if (searchQuery !== 0) {
+      const filteredItems = userTotalData?.filter((user) =>
+        user?._id?.toLowerCase().includes(searchQuery?.toLowerCase()) ||
+        user?.name?.toLowerCase().includes(searchQuery?.toLowerCase()) ||
+        user?.email?.toLowerCase().includes(searchQuery?.toLowerCase())
+        // user?.mobile?.include(searchQuery)
+      )
+      setUserData(filteredItems)
+    } else {
+      fetchDataFromApi(`/api/user/getAllUsers`).then((res) => {
+        if (res?.error === false) {
+          setUserData(res?.users)
+          setIsLoading(false)
+        }
+      })
+    }
+  }, [searchQuery])
+
+
+  const hadleSellectAll = (e) => {
+    const isChecked = e.target.checked;
+
+    const updatedItems = userData?.map((item) => ({
+      ...item,
+      checked: isChecked,
+    }))
+
+    setUserData(updatedItems)
+
+    if (isChecked) {
+      const ids = updatedItems.map((item) => item?._id).sort((a, b) => a - b)
+      setSortedIds(ids)
+    }
+    else {
+      setSortedIds([])
+    }
+  }
+
+  // handle to toggle indivisual  checkbox
+  const handleCheckboxChange = (e, id, index) => {
+    const updatedItems = userData.map((item) =>
+      item._id === id ? { ...item, checked: !item.checked } : item
+    )
+    setUserData(updatedItems)
+
+    const selectedIds = updatedItems.filter((item) => item.checked).map((item) => item._id).sort((a, b) => a - b); setSortedIds(selectedIds)
+  }
+
+  const deleteMultiple = () => {
+    if (sortedIds.length === 0) {
+      context.alertBox('error', 'Please select items to delete.')
+      return;
+    }
+
+    try {
+      deleteMultipleData(`/api/user/deleteMultiple`, {
+        data: { ids: sortedIds },
+      }).then((res) => {
+        getUsers()
+        context?.oprnAlertBox("success", "user Deleted")
+        setSortedIds([])
+      })
+    } catch (error) {
+      context?.oprnAlertBox('error', "Error Deleting Items")
+    }
+
+  }
+
   return (
     <>
       <div className="card my-4 py-5 shadow-md sm:rounded-lg bg-white">
         <div className="flex items-center justify-between px-5 pr-5">
-          <h2 className="text-[18px] font-[600]">
-            Users List
-            <span className="text-[14px] font-[400]">(Material Ui Table)</span>
-          </h2>
-
           <div className="col w-[40%]">
-            <SearchBox />
+            <h2 className="text-[18px] font-[600]">
+              Users List
+            </h2>
+          </div>
+          
+
+          <div className="col w-[40%] ml-auto flex items-center gap-3">
+            {
+            sortedIds?.length !== 0 && <Button variant="contained" className="btn-sm" size="small" color="error" onClick={deleteMultiple}>Delete</Button>
+          }
+            <SearchBox
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+
+            />
           </div>
         </div>
         <br />
@@ -79,7 +184,7 @@ const Users = () => {
               <TableHead className="bg-[#ccc">
                 <TableRow>
                   <TableCell>
-                    <Checkbox {...label} size="small" />
+                    <Checkbox {...label} size="small" onChange={hadleSellectAll} checked={userData?.length > 0 ? userData.every((item) => item?.checked) : false} />
                   </TableCell>
 
                   {columns.map((column) => (
@@ -94,327 +199,89 @@ const Users = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
+                {
+                  !isLoading && userData?.length !== 0 ? (
+                    [...userData]
+                      .slice(
+                        page * rowsPerPage,
+                        page * rowsPerPage + rowsPerPage
+                      )
+                      .reverse()
+                      .map((user, index) => (
+                        <TableRow key={user?._id || index}>
+                          <TableCell>
+                            <Checkbox {...label} size="small" checked={user.checked === true ? true : false} onChange={(e) => handleCheckboxChange(e, user._id, index)} />
+                          </TableCell>
 
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-4 w-[70px]">
+                              <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
+                                <img
+                                  className="w-full group-hover:scale-105 transition-all"
+                                  src={
+                                    user?.avatar
+                                      ? user.avatar
+                                      : "/user img.png"
+                                  }
+                                  alt="user"
+                                />
+                              </div>
+                            </div>
+                          </TableCell>
 
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
+                          <TableCell>{user?.name}</TableCell>
 
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
+                          <TableCell>
+                            <span className="flex items-center gap-2">
+                              <MdOutgoingMail />
+                              {user?.email}
+                            </span>
+                          </TableCell>
 
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
+                          <TableCell>
+                            <span className="flex items-center gap-2">
+                              <FaPhoneAlt />
+                              {user?.mobile}
+                            </span>
+                          </TableCell>
 
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
+                          <TableCell>
+                            {
+                              user?.verify_email === false ? <span
+                                className={`flex items-center justify-center py-1 px-2 text-[12px] capitalize bg-red-500`}
+                              >
+                                Not Verify
+                              </span> : <span
+                                className={`flex items-center justify-center py-1 px-2 text-[12px] capitalize text-white font-[500] !bg-green-500`}
+                              >
+                                Verified
+                              </span>
+                            }
+                          </TableCell>
 
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
-
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
-
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
-
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
-
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
-
-                <TableRow>
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-4 w-[70px]">
-                      <div className="img w-[45px] h-[45px] rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://mui.com/static/images/avatar/1.jpg"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    David
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <MdOutgoingMail className="text-[20px]" />
-                      david@gmail.com
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaPhoneAlt className="text-[14px]" />
-                      +91 ......
-                    </span>
-                  </TableCell>
-
-                  <TableCell style={{ minWidth: columns.minWidth }}>
-                    <span className="flex items-center gap-2">
-                      <FaRegCalendarAlt className="text-[14px]" />
-                      5-5-2025
-                    </span>
-                  </TableCell>
-                </TableRow>
+                          <TableCell>
+                            <span className="flex items-center gap-2">
+                              <FaRegCalendarAlt />
+                              {user?.createdAt?.split("T")[0]}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center">
+                        No users found
+                      </TableCell>
+                    </TableRow>
+                  )
+                }
               </TableBody>
             </Table>
           </TableContainer>
           <TablePagination
             rowsPerPageOptions={[10, 25, 100]}
             component="div"
-            count={10}
+            count={userData?.length}
             rowsPerPage={rowsPerPage}
             page={page}
             onPageChange={handleChangePage}

@@ -95,7 +95,6 @@ const Login = () => {
         withCredentials: true,
       });
 
-      console.log(res);
       if (res?.success === true) {
         context.openAlertBox("success", res?.message);
 
@@ -115,7 +114,6 @@ const Login = () => {
         navigate("/login");
       }
     } catch (error) {
-      console.log(error.message);
       if (error.response) {
         context.openAlertBox(
           "error",
@@ -125,9 +123,11 @@ const Login = () => {
       setIsLoading(false);
     }
   };
+
+  
   return (
     <section className="bg-white w-full">
-      <header className="w-full fixed top-0 left-0 px-4 py-3 flex items-center justify-between z-50">
+      <header className="w-full static lg:fixed top-0 left-0 px-4 py-3 flex items-center justify-center sm:justify-between z-50 bg-white">
         <Link to="/">
           <img
             src="https://isomorphic-doc.vercel.app/images/logo.svg"
@@ -136,7 +136,7 @@ const Login = () => {
           />
         </Link>
 
-        <div className="flex items-center gap-0">
+        <div className="hidden sm:flex items-center gap-0  ">
           <NavLink to="/login" exact={true} activeClassName="isActive">
             <Button className="!rounded-full !text-[rgba(0,0,0,0.8)] !px-5 flex gap-1">
               <CiLogin className="text-[18px]" /> Login
@@ -156,7 +156,7 @@ const Login = () => {
         className="w-full fixed top-0 left-0 opacity-5 pointer-events-none"
       />
 
-      <div className="loginBox card w-[600px] h-[auto] mx-auto pt-20 pb-52">
+      <div className="loginBox card w-full md:w-[600px] h-[auto] mx-auto pt-5 lg:pt-20 pb-52">
         <div className="text-center">
           <img
             src="	https://ecommerce-admin-view.netlify.app/icon.svg"
@@ -165,41 +165,17 @@ const Login = () => {
           "
           />
         </div>
-        <h1 className="text-center text-[35px] font-[800] mt-4">
+        <h1 className="text-center text-[18px] sm:text-[35px] font-[800] mt-4">
           Welcome Back! <br /> Sign in with your credentials.
         </h1>
-        <div className="flex items-center justify-center w-full mt-5 gap-2">
-          <Button
-            size="small"
-            onClick={handleClickGoogle}
-            endIcon={<FcGoogle />}
-            loading={loadingGoogle}
-            loadingPosition="end"
-            variant="outlined"
-            className="!bg-none !text-[15px] !px-5 !py-2 !capitalize !text-[rgba(0,0,0,0.7)]"
-          >
-            Signin with Google
-          </Button>
 
-          <Button
-            size="small"
-            onClick={handleClickFb}
-            endIcon={<FaFacebook />}
-            loading={loadingFb}
-            loadingPosition="end"
-            variant="outlined"
-            className="!bg-none !text-[15px] !px-5 !py-2 !capitalize !text-[rgba(0,0,0,0.7)]"
-          >
-            Signin with Google
-          </Button>
-        </div>
         <br />
         <div className="w-full flex items-center justify-center gap-3">
-          <span className="flex items-center !w-[100px] !h-[1px] !bg-[rgba(0,0,0,0.2)]"></span>
-          <span className="text-[14px] font-[500]">
+          <span className="flex items-center lg:!w-[100px] !w-[60px] !h-[1px] !bg-[rgba(0,0,0,0.2)]"></span>
+          <span className="text-[13px] md:text-[14px] font-[500]">
             Or, Sign in with your email
           </span>
-          <span className="flex items-center w-[100px] h-[1px] bg-[rgba(0,0,0,0.2)]"></span>
+          <span className="flex items-center lg:!w-[100px] !w-[60px] h-[1px] bg-[rgba(0,0,0,0.2)]"></span>
         </div>
 
         <form className="w-full px-8 mt-3" onSubmit={handleSubmit}>
@@ -246,12 +222,22 @@ const Login = () => {
               label="Remember Me"
             />
 
-            <a
+            <Link
               className="text-primary-500 font-[700] text-[14px] hover:underline hover:text-gray-800 cursor-pointer"
               onClick={forgotPassword}
             >
               Forgot Password?
-            </a>
+            </Link>
+          </div>
+
+          <div className="flex items-center justify-between pb-5">
+            <span className="text-[14px] lg:text-[18px]">Don't have an account?</span>
+            <Link to={"/sign-up"}
+              className="text-primary-500 font-[700] text-[14px] hover:underline hover:text-gray-800 cursor-pointer"
+             
+            >
+              Sign Up
+            </Link>
           </div>
 
           <Button
@@ -272,3 +258,5 @@ const Login = () => {
 };
 
 export default Login;
+
+

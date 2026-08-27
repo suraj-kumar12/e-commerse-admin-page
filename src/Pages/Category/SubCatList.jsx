@@ -1,54 +1,21 @@
-import React, { useContext } from "react";
-import { Badge, Button, Chip } from "@mui/material";
-import Checkbox from "@mui/material/Checkbox";
-import { Link } from "react-router-dom";
-import Progress from "../../Component/ProgressBar";
-import { IoMdAdd } from "react-icons/io";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TablePagination from "@mui/material/TablePagination";
-import TableRow from "@mui/material/TableRow";
-import Pagination from "@mui/material/Pagination";
-import { MdOutlineEdit } from "react-icons/md";
-import { IoEyeOutline } from "react-icons/io5";
-import { LuTrash } from "react-icons/lu";
-
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import SearchBox from "../../Component/SearchBox";
+import { Button } from "@mui/material";
+import React, { useContext, useState } from "react";
 import { MyContext } from "../../App";
-
-const label = { inputProps: { "aria-label": "Checkbox demo" } };
-
-const columns = [
-  { id: "image", label: "CATEGORYIMAGE", minWidth: 250 },
-  { id: "catName", label: "CATEGORY NAME", minWidth: 250 },
-  { id: "subCatName", label: "SUB CATEGORY NAME", minWidth: 400 },
-  { id: "action", label: "Action", minWidth: 100 },
-];
+import { FaAngleDown } from "react-icons/fa";
+import EditSubCatBox from "./EditSubCatBox";
 
 const SubCategoryList = () => {
-  const [categoryFilterVal, setCategoryFilterVal] = React.useState("");
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
-
+  const [isOpen, setIsOpen] = useState(0);
   const context = useContext(MyContext);
 
-  const handleChangeCatFilter = (event) => {
-    setCategoryFilterVal(event.target.value);
+  const expend = (index) => {
+    if (isOpen === index) {
+      setIsOpen(!isOpen);
+    } else {
+      setIsOpen(index);
+    }
   };
 
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
   return (
     <>
       <div className="flex items-center justify-between px-2 py-0 mt-3">
@@ -58,9 +25,6 @@ const SubCategoryList = () => {
         </h2>
 
         <div className="col w-[30%] ml-auto flex items-center justify-end gap-3">
-          <Button className="btn !text-white btn-sm !bg-green-600">
-            Export
-          </Button>
           <Button
             className="btn !text-white btn-sm btn-blue"
             onClick={() =>
@@ -74,85 +38,79 @@ const SubCategoryList = () => {
           </Button>
         </div>
       </div>
-      <div className="card my-4 py-5 shadow-md sm:rounded-lg bg-white">
-        <div class="relative overflow-x-auto mt-5">
-          <TableContainer sx={{ maxHeight: 440 }}>
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead className="bg-[#ccc">
-                <TableRow>
-                  <TableCell width={60}>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
 
-                  {columns.map((column) => (
-                    <TableCell
-                      width={column.minWidth}
-                      key={column.id}
-                      align={column.align}
-                      style={{ minWidth: column.minWidth }}
+      <div className="card my-4 pt-5 pb-5 px-5 shadow-md sm:rounded-lg bg-white">
+        {context?.catData?.length !== 0 && (
+          <ul className="w-full">
+            {context?.catData?.map((firstLavelCat, index) => {
+              return (
+                <li className="w-full mb-1" key={index}>
+                  <div className="flex items-center w-full p-2 bg-[#f1f1f1] rounded-sm px-4">
+                    <span className="font-[500] flex items-center gap-4 text-[14px]">
+                      {firstLavelCat?.name}
+                    </span>
+
+                    <Button
+                      className="!min-w-[35px] !w-[35px] !h-[35px] !rounded-full !text-black !ml-auto"
+                      onClick={() => expend(index)}
                     >
-                      {column.label}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
+                      <FaAngleDown />
+                    </Button>
+                  </div>
 
-                  <TableCell width={100}>
-                    <div className="flex items-center gap-4 w-[80px]">
-                      <div className="img w-full  object-cover rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://serviceapi.spicezgold.com/download/1741661061379_foot.png"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
+                  {isOpen === index && (
+                    <>
+                      {firstLavelCat?.children?.length !== 0 && (
+                        <ul className="w-full">
+                          {firstLavelCat?.children?.map((subCat, index_) => {
+                            return (
+                              <li className="w-full py-1" key={index_}>
+                                <EditSubCatBox
+                                  name={subCat?.name}
+                                  id={subCat?._id}
+                                  catData={context?.catData}
+                                  index={index_}
+                                  selectedCat={subCat?.parentId}
+                                  selectedCatName={subCat?.parentCatName}
+                                />
 
-                  <TableCell>
-                    <Chip label="Fashion" />
-                  </TableCell>
-
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Chip label="primary" color="primary" />
-                      <Chip label="primary" color="primary" />
-                      <Chip label="primary" color="primary" />
-                    </div>
-                  </TableCell>
-
-                  <TableCell width={100}>
-                    <div className="flex items-center gap-3">
-                      <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
-                        <MdOutlineEdit className="text-[rgba(0,0,0,0.7)] text-[20px]" />
-                      </Button>
-
-                      <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
-                        <LuTrash className="text-[rgba(0,0,0,0.7)] text-[20px]" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            rowsPerPageOptions={[10, 25, 100]}
-            component="div"
-            count={10}
-            rowsPerPage={rowsPerPage}
-            page={page}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
-          />
-        </div>
+                                {subCat?.children?.length !== 0 && (
+                                  <ul className="pl-4">
+                                    {subCat?.children?.map(
+                                      (thirdLevel, index_) => {
+                                        return (
+                                          <li
+                                            key={index_}
+                                            className="w-full hover:bg-[#f1f1f1]"
+                                          >
+                                            <EditSubCatBox
+                                              name={thirdLevel?.name}
+                                              catData={firstLavelCat?.children}
+                                              index={index_}
+                                              selectedCat={thirdLevel?.parentId}
+                                              selectedCatName={
+                                                thirdLevel?.parentCatName
+                                              }
+                                              id={thirdLevel?._id}
+                                            />
+                                          </li>
+                                        );
+                                      }
+                                    )}
+                                  </ul>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </>
   );

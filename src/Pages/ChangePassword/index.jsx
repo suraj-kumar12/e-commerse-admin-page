@@ -59,7 +59,7 @@ const ChangePassword = () => {
 
     try {
       const res = await postData("/api/user/reset-password", formFields);
-      console.log(res);
+
       if (res?.success === true) {
         localStorage.removeItem("userEmail");
         localStorage.removeItem("actionType");

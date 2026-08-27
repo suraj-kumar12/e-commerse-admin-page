@@ -50,7 +50,7 @@ const Profile = () => {
 
   useEffect(() => {
     const token = localStorage.getItem("accesstoken");
-    console.log(token);
+
     if (token === null) {
       navigate("/login");
     } else {
@@ -77,8 +77,6 @@ const Profile = () => {
         ).then((res) => {
           setAddress(res.address);
           context?.setAddress(res.address);
-
-          console.log(res);
         });
       }
 
@@ -145,7 +143,6 @@ const Profile = () => {
       withCredentials: true,
     }).then((res) => {
       if (res?.error !== true) {
-        console.log(res);
         setIsLoading(false);
         context.openAlertBox("success", res?.data?.message);
       } else {
@@ -186,9 +183,7 @@ const Profile = () => {
     postData(`/api/user/update-password`, changePassword, {
       withCredentials: true,
     }).then((res) => {
-      console.log(res);
       if (res?.error !== true) {
-        console.log(res);
         setIsLoading2(false);
         context.openAlertBox("success", res?.message);
       } else {
@@ -205,7 +200,6 @@ const Profile = () => {
       setPreviews([]);
       const files = e.target.files;
       setUpLoading(true);
-      console.log(files);
 
       for (var i = 0; i < files.length; i++) {
         if (
@@ -230,7 +224,6 @@ const Profile = () => {
             let avatar = [];
             avatar.push(res?.data?.avatar);
             setPreviews(avatar);
-            console.log(res);
           });
         } else {
           context.openAlertBox(
@@ -242,7 +235,6 @@ const Profile = () => {
         }
       }
     } catch (error) {
-      console.log(error);
       return error.response.data?.message || error.message;
     }
   };

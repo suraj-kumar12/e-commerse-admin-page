@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/e-commerse-admin-page/",
+  // base: "/e-commerse-admin-page/",
   plugins: [react(), tailwindcss()],
+    base: '/'   // 👈 ye rakho (IMPORTANT)
+
 });

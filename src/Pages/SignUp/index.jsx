@@ -12,6 +12,10 @@ import { postData } from "../../utils/api";
 import { useContext } from "react";
 import { MyContext } from "../../App";
 import toast from "react-hot-toast";
+import { getAuth, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { firebaseApp } from "../../firebase";
+const auth = getAuth();
+const googleProvider = new GoogleAuthProvider();
 
 const SignUp = () => {
   const [loadingGoogle, setLoadingGoogle] = React.useState(false);
@@ -43,6 +47,7 @@ const SignUp = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsLoading(true);
+
     if (formFields.name === "") {
       context.openAlertBox("error", "Please enter full name");
       setIsLoading(false);
@@ -60,9 +65,8 @@ const SignUp = () => {
       setIsLoading(false);
       return;
     }
-    postData("/api/user/register", formFields).then((res) => {
-      console.log(res);
 
+    postData("/api/user/register", formFields).then((res) => {
       if (res?.success) {
         localStorage.setItem("userEmail", formFields.email);
         localStorage.setItem("actionType", "register");
@@ -88,6 +92,61 @@ const SignUp = () => {
   function handleClickFb() {
     setLoadingFb(true);
   }
+
+  const authWithGoogle = () => {
+    signInWithPopup(auth, googleProvider)
+      .then((result) => {
+        // This gives you a Google Access Token. You can use it to access the Google API.
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        const token = credential.accessToken;
+        // The signed-in user info.
+        const user = result.user;
+        // IdP data available using getAdditionalUserInfo(result)
+        // ...
+
+        const fields = {
+          name: user.providerData[0].displayName,
+          email: user.providerData[0].email,
+          password: null,
+          avatar: user.providerData[0].photoURL,
+          mobile: user.providerData[0].phoneNumber,
+          signUpWithGoogle: true,
+          role: "USER",
+        };
+        postData("/api/user/authWithGoogle", fields).then((res) => {
+          if (res?.success) {
+            localStorage.setItem("userEmail", fields.email);
+            localStorage.setItem("accesstoken", res?.data?.accesstoken);
+            localStorage.setItem("refreshtoken", res?.data?.refreshtoken);
+            localStorage.setItem("actionType", "register");
+            context.openAlertBox("success", res.message);
+            setIsLoading(false);
+
+            setFormFields({
+              name: "",
+              email: "",
+              password: "",
+            });
+
+            context.openAlertBox("success", res.message);
+            context.setIsLogin(true);
+            navigate("/");
+          } else {
+            context.openAlertBox("error", res.response.data.message);
+          }
+        });
+      })
+      .catch((error) => {
+        // Handle Errors here.
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        // The email of the user's account used.
+        const email = error.customData.email;
+        // The AuthCredential type that was used.
+        const credential = GoogleAuthProvider.credentialFromError(error);
+        // ...
+      });
+  };
 
   return (
     <section className="bg-white w-full">
@@ -126,7 +185,7 @@ const SignUp = () => {
         className="w-full fixed top-0 left-0 opacity-5 pointer-events-none"
       />
 
-      <div className="loginBox card w-[600px] h-[auto] mx-auto pt-20 pb-52">
+      <div className="loginBox card w-[600px] h-[auto] mx-auto pt-10 right-0 pb-52 left-0">
         <div className="text-center">
           <img
             src="	https://ecommerce-admin-view.netlify.app/icon.svg"
@@ -141,21 +200,9 @@ const SignUp = () => {
         <div className="flex items-center justify-center w-full mt-5 gap-2">
           <Button
             size="small"
-            onClick={handleClickGoogle}
+            onClick={authWithGoogle}
             endIcon={<FcGoogle />}
             loading={loadingGoogle}
-            loadingPosition="end"
-            variant="outlined"
-            className="!bg-none !text-[15px] !px-5 !py-2 !capitalize !text-[rgba(0,0,0,0.7)]"
-          >
-            Signin with Google
-          </Button>
-
-          <Button
-            size="small"
-            onClick={handleClickFb}
-            endIcon={<FaFacebook />}
-            loading={loadingFb}
             loadingPosition="end"
             variant="outlined"
             className="!bg-none !text-[15px] !px-5 !py-2 !capitalize !text-[rgba(0,0,0,0.7)]"

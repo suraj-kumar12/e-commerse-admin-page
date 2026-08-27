@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { Button } from "@mui/material";
 import Checkbox from "@mui/material/Checkbox";
 import { Link } from "react-router-dom";
@@ -9,15 +9,12 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import Pagination from "@mui/material/Pagination";
 import { MdOutlineEdit } from "react-icons/md";
-import { IoEyeOutline } from "react-icons/io5";
 import { LuTrash } from "react-icons/lu";
-
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import SearchBox from "../../Component/SearchBox";
 import { MyContext } from "../../App";
+import { deleteData, fetchDataFromApi } from "../../utils/api";
+import { LazyLoadImage } from "react-lazy-load-image-component";
+import "react-lazy-load-image-component/src/effects/blur.css";
 
 const label = { inputProps: { "aria-label": "Checkbox demo" } };
 
@@ -31,9 +28,15 @@ const columns = [
 const CategoryList = () => {
   const [categoryFilterVal, setCategoryFilterVal] = React.useState("");
   const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const context = useContext(MyContext);
+
+  useEffect(() => {
+    fetchDataFromApi("/api/category").then((res) => {
+      context?.setCatData(res?.data);
+    });
+  }, [context?.isOpenFullScreenPanel]);
 
   const handleChangeCatFilter = (event) => {
     setCategoryFilterVal(event.target.value);
@@ -47,6 +50,15 @@ const CategoryList = () => {
     setRowsPerPage(+event.target.value);
     setPage(0);
   };
+
+  const deleteCat = (id) => {
+    deleteData(`/api/category/${id}`).then((res) => {
+      fetchDataFromApi("/api/category").then((res) => {
+        context?.setCatData(res?.data);
+      });
+    });
+  };
+
   return (
     <>
       <div className="flex items-center justify-between px-2 py-0 mt-3">
@@ -95,43 +107,65 @@ const CategoryList = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <Checkbox {...label} size="small" />
-                  </TableCell>
+                {context?.catData?.length !== 0 &&
+                  context?.catData?.map((item, index) => {
+                    return (
+                      <TableRow key={index}>
+                        <TableCell>
+                          <Checkbox {...label} size="small" />
+                        </TableCell>
 
-                  <TableCell width={100}>
-                    <div className="flex items-center gap-4 w-[80px]">
-                      <div className="img w-full  object-cover rounded-md overflow-hidden group">
-                        <Link to="/product/44567" data-discover="true">
-                          <img
-                            alt="product image"
-                            class="w-full group-hover:scale-105 transition-all"
-                            src="https://serviceapi.spicezgold.com/download/1741661061379_foot.png"
-                          />
-                        </Link>
-                      </div>
-                    </div>
-                  </TableCell>
+                        <TableCell width={100}>
+                          <div className="flex items-center gap-4 w-[50px]">
+                            <div className="img w-full  object-cover rounded-md overflow-hidden group">
+                              {/* <Link to="/product/44567" data-discover="true"> */}
+                              <LazyLoadImage
+                                alt="image"
+                                className="!w-full !h-full !object-cover group-hover:scale-105 transition-all"
+                                wrapperClassName="w-full h-full"
+                                effect="blur"
+                                wrapperProps={{
+                                  style: { transitionDelay: "1s" },
+                                }}
+                                src={item?.images || "/placeholder.jpg"}
+                              />
+                              {/* </Link> */}
+                            </div>
+                          </div>
+                        </TableCell>
 
-                  <TableCell>Fashion</TableCell>
+                        <TableCell>{item.name}</TableCell>
 
-                  <TableCell width={100}>
-                    <div className="flex items-center gap-3">
-                      <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
-                        <MdOutlineEdit className="text-[rgba(0,0,0,0.7)] text-[20px]" />
-                      </Button>
+                        <TableCell width={100}>
+                          <div className="flex items-center gap-3">
+                            <Button
+                              className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]"
+                              onClick={() =>
+                                context.setIsOpenFullScreenPanel({
+                                  open: true,
+                                  model: "Edit Category",
+                                  id: item?._id,
+                                })
+                              }
+                            >
+                              <MdOutlineEdit className="text-[rgba(0,0,0,0.7)] text-[20px]" />
+                            </Button>
 
-                      <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
-                        <IoEyeOutline className="text-[rgba(0,0,0,0.7)] text-[20px]" />
-                      </Button>
+                            {/* <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
+                              <IoEyeOutline className="text-[rgba(0,0,0,0.7)] text-[20px]" />
+                            </Button> */}
 
-                      <Button className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]">
-                        <LuTrash className="text-[rgba(0,0,0,0.7)] text-[20px]" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                            <Button
+                              className="!w-[35px] !h-[35px] !min-w-[35px] !bg-[#f1f1f1] !border !border-[rgba(0,0,0,0.4)] !rounded-full hover:!bg-[#ccc]"
+                              onClick={() => deleteCat(item?._id)}
+                            >
+                              <LuTrash className="text-[rgba(0,0,0,0.7)] text-[20px]" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
               </TableBody>
             </Table>
           </TableContainer>

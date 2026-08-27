@@ -8,7 +8,7 @@ import { RiPieChartFill, RiProductHuntLine } from "react-icons/ri";
 import { BsBank2 } from "react-icons/bs";
 // import "./styles.css";
 
-const DashboardBoxes = () => {
+const DashboardBoxes = (props) => {
   return (
     <>
       <Swiper
@@ -22,8 +22,19 @@ const DashboardBoxes = () => {
           <div className="box p-5 bg-white cursor-pointer hover:bg-[#f1f1f1] rounded-md border border-[rgba(0,0,0,0.1)] flex items-center gap-4">
             <IoGiftOutline className="text-[50px] text-[#3872fa]" />
             <div className="info w-[70%]">
-              <h3>New Orders</h3>
-              <b>1300</b>
+              <h3>Total Users</h3>
+              <b>{props?.users}</b>
+            </div>
+            <IoStatsChartSharp className="text-[50px] text-[#3872fa]" />
+          </div>
+        </SwiperSlide>
+
+        <SwiperSlide>
+          <div className="box p-5 bg-white cursor-pointer hover:bg-[#f1f1f1] rounded-md border border-[rgba(0,0,0,0.1)] flex items-center gap-4">
+            <IoGiftOutline className="text-[50px] text-[#3872fa]" />
+            <div className="info w-[70%]">
+              <h3>Total Orders</h3>
+              <b>{props?.orders}</b>
             </div>
             <IoStatsChartSharp className="text-[50px] text-[#3872fa]" />
           </div>
@@ -33,21 +44,10 @@ const DashboardBoxes = () => {
           <div className="box p-5 bg-white cursor-pointer hover:bg-[#f1f1f1] rounded-md border border-[rgba(0,0,0,0.1)] flex items-center gap-4">
             <RiPieChartFill className="text-[50px]  text-[#10b981]" />
             <div className="info w-[70%]">
-              <h3>Sales</h3>
-              <b>$ 57,890</b>
+              <h3>Category</h3>
+              <b> {props?.category}</b>
             </div>
             <IoStatsChartSharp className="text-[50px] text-[#10b981]" />
-          </div>
-        </SwiperSlide>
-
-        <SwiperSlide>
-          <div className="box p-5 bg-white cursor-pointer hover:bg-[#f1f1f1] rounded-md border border-[rgba(0,0,0,0.1)] flex items-center gap-4">
-            <BsBank2 className="text-[40px] text-[#7928ca]" />
-            <div className="info w-[70%]">
-              <h3>Revenue</h3>
-              <b>1300</b>
-            </div>
-            <IoStatsChartSharp className="text-[50px] text-[#7928ca]" />
           </div>
         </SwiperSlide>
 
@@ -56,7 +56,7 @@ const DashboardBoxes = () => {
             <RiProductHuntLine className="text-[50px] text-[#312be1d8]" />
             <div className="info w-[70%]">
               <h3>Total Products</h3>
-              <b>1390</b>
+              <b>{props?.products}</b>
             </div>
             <IoStatsChartSharp className="text-[50px] text-[#312be1d8]" />
           </div>

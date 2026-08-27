@@ -42,13 +42,35 @@ export const uploadImage = async (url, updatedData) => {
   try {
     const params = {
       headers: {
-        Authorization: `Bearer ${localStorage.getItem("accesstoken")}`, //include your api  key in the Authrization header
+        Authorization: `Bearer ${localStorage.getItem("accesstoken")}`,
         "Content-Type": "multipart/form-data",
       },
     };
 
     var response;
     await axios.put(apiUrl + url, updatedData, params).then((res) => {
+      response = res;
+    });
+
+    return response;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+
+// post imAGE ...........
+export const uploadImages = async (url, formData) => {
+  try {
+    const params = {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("accesstoken")}`,
+        "Content-Type": "multipart/form-data",
+      },
+    };
+
+    var response;
+    await axios.post(apiUrl + url, formData, params).then((res) => {
       response = res;
     });
 
@@ -73,11 +95,51 @@ export const editData = async (url, updatedData) => {
       response = res;
     });
     return response;
-
-    // const response = axios.put(apiUrl + url, updatedData, params);
-    // return response.data;
   } catch (error) {
     return error?.response?.data || { message: error.message, error: true };
     console.log(error);
   }
 };
+
+// delete image
+export const deleteImages = async (url) => {
+  const params = {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("accesstoken")}`,
+      "Content-Type": "application/json",
+    },
+  };
+
+  const { res } = await axios.delete(apiUrl + url, params);
+  return res;
+};
+
+// deleteData ................
+export const deleteData = async (url) => {
+  const params = {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("accesstoken")}`,
+      "Content-Type": "application/json",
+    },
+  };
+  const { res } = await axios.delete(apiUrl + url, params);
+  return res;
+};
+
+// ........deleteMultipleData...........
+export const deleteMultipleData = async (url, data) => {
+  try {
+    const res = await axios.delete(apiUrl + url, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("accesstoken")}`,
+        "Content-Type": "application/json",
+      },
+      data: data,
+    });
+    return res.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+

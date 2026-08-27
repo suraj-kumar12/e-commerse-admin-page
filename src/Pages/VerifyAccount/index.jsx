@@ -43,8 +43,6 @@ const VerifyAccount = () => {
           otp: otp,
         });
 
-        console.log(res);
-
         if (res?.error === false) {
           context.openAlertBox("success", res?.message);
           localStorage.removeItem("userEmail");
@@ -60,8 +58,6 @@ const VerifyAccount = () => {
           email: localStorage.getItem("userEmail"),
           otp: otp,
         });
-
-        console.log(res);
 
         if (res?.error === false) {
           context.openAlertBox("success", res?.message);
